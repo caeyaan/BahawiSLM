@@ -1,26 +1,15 @@
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * SLM TRAINER                                                                                     *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
 #include "../include/INCLUDES.c"
 #define VERSION 0.01 // creative, aint it? :D
 
-/*
- * CORE IDEA:
- *
- *      w * i + b = o
- *
- * I know, how crazy
- *
-*/
 
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * COMMAND-LINE INTERFACE                                                                          *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-/*
- * USAGE:
- *  -t 10           # repeat 10 times
- *  -d filename     # dataset source path
- *  -w filename     # previous weights source path (optional)
- *  -o filename     # output weights path
- *  -v              # verbose output (optional)
-*/
-
-// options
 int timesToTrain        = 0,
 dataSourceFilename      = 0,
 previousWeightsFilename = 0,
@@ -50,12 +39,16 @@ void PrintHelp()
 }
 
 
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * TRAIN MODEL                                                                                     *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
 typedef struct {
     float i;
     float w;
     float b;
 } Node;
-
 
 #define MODEL_SZ 256
 Node model[MODEL_SZ];
@@ -73,19 +66,24 @@ void TrainNode(Node* node, float expected)
     }
 }
 
+
 void TrainModel(int times)
 {
     for (int repeat = 0; repeat < times; repeat++)
     {
-        printf("%f -> ", model[0].w);
         for (int i = 0; i < MODEL_SZ; i++)
         {
             TrainNode(&model[i], 1.0f);
         }
-        printf("%f\n", model[0].w);
+        Say(0b11, "Weight: ", model[0].w);
     }
 }
 
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * MAIN ENTRY POINT                                                                                *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 int main(int argc, char** argv) {
     // set every value to 1
@@ -103,6 +101,7 @@ int main(int argc, char** argv) {
     }
 
     Say(0b10, "Hello there! :D", 0);
+    putchar(10);
 
     for (int i = 0; i < MODEL_SZ; i++)
         model[i].i = 1.0f;
