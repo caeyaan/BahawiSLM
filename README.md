@@ -29,3 +29,11 @@ Not started yet. Will do the guessing work using the weights and the input.
 ## Cli
 
 Not started yet. Will simply interface the user with the inference, and translate token IDs into words and vice-versa.
+
+----------
+
+# About the project
+
+### AI-generated code
+
+Not used here. I never copy paste code, and I'm avoiding asking ai any questions entirely. I know enough C to make a shitty language model :)
