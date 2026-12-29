@@ -5,6 +5,8 @@
 #include "../include/INCLUDES.c"
 #define VERSION 0.01 // creative, aint it? :D
 
+#define MODEL_SZ 256
+
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * COMMAND-LINE INTERFACE                                                                          *
@@ -41,6 +43,19 @@ void PrintHelp()
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * IMPORT AND PARSE DATASET                                                                        *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * IMPORT WEIGHTS                                                                                  *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * TRAIN MODEL                                                                                     *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
@@ -50,7 +65,6 @@ typedef struct {
     float b;
 } Node;
 
-#define MODEL_SZ 256
 Node model[MODEL_SZ];
 
 
@@ -71,13 +85,19 @@ void TrainModel(int times)
 {
     for (int repeat = 0; repeat < times; repeat++)
     {
+        Say(0b11, "Loop: ", repeat);
         for (int i = 0; i < MODEL_SZ; i++)
         {
             TrainNode(&model[i], 1.0f);
         }
-        Say(0b11, "Weight: ", model[0].w);
     }
 }
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * EXPORT WEIGHTS                                                                                  *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 
 
