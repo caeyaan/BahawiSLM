@@ -107,7 +107,6 @@ int main(int argc, char** argv) {
     for (int i = 0; i < MODEL_SZ; i++)
         model[i].i = 1.0f;
 
-
     TrainModel(timesToTrain);
     return 0;
 }
