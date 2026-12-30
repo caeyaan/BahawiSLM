@@ -45,4 +45,4 @@ Not started yet. Will simply interface the user with the inference, and translat
 
 Generally not used here. I never copy paste code, and I'm avoiding asking ai any questions entirely. I know enough C to make a shitty language model :)
 
-Though I shall admit that for the training maths I needed a lot of help for AI. I tried writing formulas down, making graphs etc. but I reached a point were my knowledge hit a wall.
+Though I shall admit that for the training maths I needed a lot of help for AI. I tried writing formulas down, making graphs etc. but I reached a point were my knowledge hit a wall, so I asked an AI to fix the maths in the for loops for the training part, and I also used it for checking result coherence.
