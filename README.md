@@ -29,6 +29,8 @@ I currently added `text8_first_10kb` for testing. You can then train the model l
 ./build/BahawiSLM -vt 80 -d Dataset/text8_first_10kb.txt -w Weights/debug.gbml -o Weights/debug.gbml
 ```
 
+![SCREENSHOT](./docs/BahawiSLM_screenshoot.jpg)
+
 ## Inference
 
 Not started yet. Will do the guessing work using the weights and the input.
