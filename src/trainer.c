@@ -32,7 +32,7 @@ void PrintHelp()
 {
     printf("SLM trainer v%.2f\n", VERSION);
     puts("parameters:");
-    puts(" -t X\t\t\t\t\ttrain X times");
+    puts(" -t X\t\t\t\t\trepeat train X times");
     puts(" -d <filename>\t\t\t\tdataset source filename");
     puts(" -w <filename>\t\t\t\tprevious weights source filename (optional)");
     puts(" -o <filename>\t\t\t\toutput weights filename (by default -w if -w is included)");
@@ -98,8 +98,8 @@ int ImportDataset(char* filename)
         rawSource[i] = 0;
     }
 
-    int r = 0;
-    int w = 0;
+    long r = 0;
+    long w = 0;
 
     while (r < SOURCE_DATASET_MAX_SZ && rawSource[r] && w < DATASET_MAX_SZ)
     {
@@ -165,12 +165,13 @@ void NormalizeInput(void)
 }
 
 
-void TrainModel(int times)
+void TrainModel(void)
 {
     if (datasetDepth < 2) {
         Say(0b10, "WARNING: need at least 2 tokens from dataset, spkipping training", 0);
         return;
     }
+    int times = datasetDepth > 80 ? (int)(datasetDepth - 80) : 0;
 
     for (int repeat = 0; repeat < times && repeat + 1 < datasetDepth; repeat++)
     {
@@ -297,8 +298,7 @@ int main(int argc, char** argv) {
     Say(0b10, "Time to train some SLM! :D", 0);
     putchar(10);
 
-    if (!timesToTrain) timesToTrain = datasetDepth > 80 ? (int)(datasetDepth - 80) : 0;
-    for (int i = 0; i < 800; i++)
-    TrainModel(timesToTrain);
+    for (int i = 0; i < timesToTrain; i++)
+        TrainModel();
     return 0;
 }

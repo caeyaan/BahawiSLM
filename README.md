@@ -17,10 +17,17 @@ Read the Bahawi page for more info about the language itself.
 The trainer literally just trains the model, and output the model's weights.
 You can use the trainer more than once, specify the number of training cycles etc.
 
-I recommend you make a small script that trains a model a few times with the trainer, sleeps a second and repeats the loop. This way you can try a model on any computer without making it sweat, for a long period of time.
+For printing option help, do `trainer -h`.
 
 > [!NOTE]
-> For printing option help, do `trainer -h`.
+> I recommend you make a small script that trains a model a few times with the trainer, sleeps a second and repeats the loop. This way you can try a model on any computer without making it sweat, for a long period of time.
+
+
+**Example**:
+I currently added `text8_first_10kb` for testing. You can then train the model like this:
+```sh
+./build/BahawiSLM -vt 80 -d Dataset/text8_first_10kb.txt 
+```
 
 ## Inference
 
@@ -36,4 +43,6 @@ Not started yet. Will simply interface the user with the inference, and translat
 
 ### AI-generated code
 
-Not used here. I never copy paste code, and I'm avoiding asking ai any questions entirely. I know enough C to make a shitty language model :)
+Generally not used here. I never copy paste code, and I'm avoiding asking ai any questions entirely. I know enough C to make a shitty language model :)
+
+Though I shall admit that for the training maths I needed a lot of help for AI. I tried writing formulas down, making graphs etc. but I reached a point were my knowledge hit a wall.
