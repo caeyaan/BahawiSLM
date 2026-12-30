@@ -6,6 +6,8 @@
 #define VERSION 0.01 // creative, aint it? :D
 
 #define MODEL_SZ 256
+#define DATASET_MAX_SZ 65536
+#define SOURCE_DATASET_MAX_SZ 65536
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -13,8 +15,6 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 int timesToTrain        = 0,
-dataSourceFilename      = 0,
-previousWeightsFilename = 0,
 outputWeightsFilenmame  = 0,
 verbose                 = 0;
 
@@ -46,13 +46,89 @@ void PrintHelp()
  * IMPORT AND PARSE DATASET                                                                        *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
+char dataset[DATASET_MAX_SZ];
+
+
+int CharIsAlpha(char c)
+{
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+
+
+void PushWordToFloat(char word[8])
+{
+    uint64_t hex = (
+        word[7] |
+        ((uint64_t)word[6] << 8) |
+        ((uint64_t)word[5] << 16) |
+        ((uint64_t)word[4] << 24) |
+        ((uint64_t)word[3] << 32) |
+        ((uint64_t)word[2] << 40) |
+        ((uint64_t)word[1] << 48) |
+        ((uint64_t)word[0] << 56)
+    );
+
+    switch (hex) {
+        case 0x0000000000000000:
+            break;
+    }
+}
+
+
+int ImportDataset(char* filename)
+{
+    Say(0b10, "Importing dataset...", 0);
+    unsigned char rawSource[SOURCE_DATASET_MAX_SZ];
+    {
+        FILE *fp = fopen(filename, "r");
+        int ch;
+
+        if (fp == NULL){
+            Say(0b10, "Unable to open dataset source file.", 0);
+            return -1;
+        }
+
+        int i = 0;
+        while ((ch = fgetc(fp)) != EOF)
+            rawSource[i++] = ch;
+
+        fclose(fp);
+        rawSource[i] = 0;
+    }
+
+    int r = 0;
+    int w = 0;
+
+    while (r < SOURCE_DATASET_MAX_SZ && rawSource[r] && w < DATASET_MAX_SZ)
+    {
+        unsigned char c = rawSource[r++];
+        if (CharIsAlpha(c))
+        {
+            char word[8];
+            for (int i = 0; i < 8 && CharIsAlpha(c); i++)
+            {
+                word[i] = c;
+                if (verbose) putchar(c);
+                c = rawSource[r++];
+            }
+            // then, after for loop, push word to float
+            if (verbose) putchar(' ');
+            PushWordToFloat(word);
+        }
+        // else just repeat search
+    }
+    if (verbose) puts("\n");
+    return w;
+}
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * IMPORT WEIGHTS                                                                                  *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-
+void ImportPreviousWeights(char* filename)
+{
+}
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -111,16 +187,17 @@ int main(int argc, char** argv) {
     char optChar;
     while ((optChar = getopt (argc, argv, "t:d:w:o:vh")) != -1) {
         switch (optChar) {
-            case 't': timesToTrain = atoi(optarg); break;
-            case 'd': timesToTrain = atoi(optarg); break;
-            case 'w': timesToTrain = atoi(optarg); break;
-            case 'o': timesToTrain = atoi(optarg); break;
-            case 'v': verbose = 1; break;
+            case 't': timesToTrain = atoi(optarg);          break;
+            case 'd': ImportDataset(optarg);                break;
+            case 'w': ImportPreviousWeights(optarg);        break;
+            case 'o': outputWeightsFilenmame = optarg[0];   break;
+            case 'v': verbose = 1;                          break;
             case 'h': PrintHelp(); return 0;
         }
     }
 
-    Say(0b10, "Hello there! :D", 0);
+
+    Say(0b10, "Time to train some SLM! :D", 0);
     putchar(10);
 
     for (int i = 0; i < MODEL_SZ; i++)

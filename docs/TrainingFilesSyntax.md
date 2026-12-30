@@ -40,8 +40,7 @@ ENOUGH
 ## Tokens values
 
 Here's each token's ID as decimal:
-* `0` BEGIN
-* `1` ENOUGH
+* `1` BEGIN
 * `2` END
 * `3` USER
 * `4` AI
@@ -83,3 +82,4 @@ Here's each token's ID as decimal:
 * `40` ra
 * `41` !
 * `41` ?
+* `42` ENOUGH
