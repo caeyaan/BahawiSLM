@@ -49,29 +49,30 @@ void PrintHelp()
 char dataset[DATASET_MAX_SZ];
 
 
-int CharIsAlpha(char c)
+int CharInToken(char c)
 {
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+    return (c >= 'A' && c <= 'Z') ||
+            (c >= 'a' && c <= 'z') || 
+            c == '!' || c == '?';
 }
 
 
-void PushWordToFloat(char word[8])
+void SetWordTo0(char word[], int len)
 {
-    uint64_t hex = (
-        word[7] |
-        ((uint64_t)word[6] << 8) |
-        ((uint64_t)word[5] << 16) |
-        ((uint64_t)word[4] << 24) |
-        ((uint64_t)word[3] << 32) |
-        ((uint64_t)word[2] << 40) |
-        ((uint64_t)word[1] << 48) |
-        ((uint64_t)word[0] << 56)
-    );
+    for (int i = 0; i < len; i++)
+        word[i] = 0;
+}
 
-    switch (hex) {
-        case 0x0000000000000000:
-            break;
-    }
+
+void HashTokenID(char word[8])
+{
+    // This hash is very simple, but it does work for BahawiSLM tokens
+    // if the words stop working, consider changing `HashID` to `uint16_t`:
+    typedef unsigned _BitInt(12) HashID;
+    HashID out = 0; 
+    for (int i = 0; i < 8; i++)
+        out = (HashID)(out * 31 + word[i]);
+    printf("(%u)", (unsigned)out);
 }
 
 
@@ -102,18 +103,19 @@ int ImportDataset(char* filename)
     while (r < SOURCE_DATASET_MAX_SZ && rawSource[r] && w < DATASET_MAX_SZ)
     {
         unsigned char c = rawSource[r++];
-        if (CharIsAlpha(c))
+        if (CharInToken(c))
         {
             char word[8];
-            for (int i = 0; i < 8 && CharIsAlpha(c); i++)
+            SetWordTo0(word, 8);
+            for (int i = 0; i < 8 && CharInToken(c); i++)
             {
                 word[i] = c;
                 if (verbose) putchar(c);
                 c = rawSource[r++];
             }
             // then, after for loop, push word to float
+            HashTokenID(word);
             if (verbose) putchar(' ');
-            PushWordToFloat(word);
         }
         // else just repeat search
     }
