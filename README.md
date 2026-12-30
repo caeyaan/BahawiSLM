@@ -26,7 +26,7 @@ For printing option help, do `trainer -h`.
 **Example**:
 I currently added `text8_first_10kb` for testing. You can then train the model like this:
 ```sh
-./build/BahawiSLM -vt 80 -d Dataset/text8_first_10kb.txt 
+./build/BahawiSLM -vt 80 -d Dataset/text8_first_10kb.txt -w Weights/debug.gbml -o Weights/debug.gbml
 ```
 
 ## Inference

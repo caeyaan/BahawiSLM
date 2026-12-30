@@ -14,9 +14,10 @@
  * COMMAND-LINE INTERFACE                                                                          *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int timesToTrain        = 0,
-outputWeightsFilenmame  = 0,
-verbose                 = 0;
+int repeatTrainTimes = 0;
+int verbose          = 0;
+char* outputWeightsFilenmame;
+
 
 void Say(int format, char* msg, float val)
 {
@@ -35,7 +36,7 @@ void PrintHelp()
     puts(" -t X\t\t\t\t\trepeat train X times");
     puts(" -d <filename>\t\t\t\tdataset source filename");
     puts(" -w <filename>\t\t\t\tprevious weights source filename (optional)");
-    puts(" -o <filename>\t\t\t\toutput weights filename (by default -w if -w is included)");
+    puts(" -o <filename>\t\t\t\toutput weights filename");
     puts(" -v\t\t\t\t\tverbose output");
     puts(" -h\t\t\t\t\tprint this help text");
 }
@@ -285,10 +286,10 @@ int main(int argc, char** argv) {
     char optChar;
     while ((optChar = getopt (argc, argv, "t:d:w:o:vh")) != -1) {
         switch (optChar) {
-            case 't': timesToTrain = atoi(optarg);          break;
+            case 't': repeatTrainTimes = atoi(optarg);          break;
             case 'd': ImportDataset(optarg);                break;
             case 'w': ImportPreviousWeights(optarg);        break;
-            case 'o': outputWeightsFilenmame = optarg[0];   break;
+            case 'o': outputWeightsFilenmame = optarg;      break;
             case 'v': verbose = 1;                          break;
             case 'h': PrintHelp(); return 0;
         }
@@ -298,7 +299,7 @@ int main(int argc, char** argv) {
     Say(0b10, "Time to train some SLM! :D", 0);
     putchar(10);
 
-    for (int i = 0; i < timesToTrain; i++)
+    for (int i = 0; i < repeatTrainTimes; i++)
         TrainModel();
     return 0;
 }
