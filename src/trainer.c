@@ -7,7 +7,7 @@
 
 #define MODEL_SZ 256
 #define DATASET_MAX_SZ 65536
-#define SOURCE_DATASET_MAX_SZ 65536
+#define SOURCE_DATASET_MAX_SZ 85536
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -131,51 +131,107 @@ int ImportDataset(char* filename)
 }
 
 
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * IMPORT WEIGHTS                                                                                  *
- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-
-void ImportPreviousWeights(char* filename)
-{
-}
-
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * TRAIN MODEL                                                                                     *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 typedef struct {
-    float i;
-    float w;
     float b;
+    float value;
 } Node;
 
-Node model[MODEL_SZ];
 
-
-void TrainNode(Node* node, float expected)
-{
-    float result = node->i * node->w + node->b;
-    if (result < expected) {
-        node->w += 0.01f;
-        node->b += 0.01f;
-    } else {
-        node->w -= 0.01f;
-        node->b -= 0.01f;
-    }
-}
+// structure: 80 input nodes -> 16 hidden nodes -> 1 output node
+float input[80];
+typedef struct {
+    Node hidden[16];
+    float w1[16][80]; // input to hidden connections
+    Node output;
+    float w2[16]; // hidden to output connections
+} Model;
+Model model;
 
 
 void TrainModel(int times)
 {
-    for (int repeat = 0; repeat < times; repeat++)
+    if (datasetDepth < 2) {
+        Say(0b10, "WARNING: need at least 2 tokens from dataset, spkipping training", 0);
+        return;
+    }
+
+    for (int repeat = 0; repeat < times && repeat + 1 < datasetDepth; repeat++)
     {
         Say(0b11, "Loop: ", repeat);
-        for (int i = 0; i < MODEL_SZ; i++)
+
+        // 1. load input[]
+
+        long targetIndex = repeat + 1;
+        long available = targetIndex < 80 ? targetIndex : 80;
+        long padding = 80 - available; // DIFF
+
+        for (int i = 0; i < 80; i++) input[i] = 0;
+        for (long i = 0; i < available; i++)
+            input[padding + i] = (float) dataset[targetIndex - available + i];
+
+        // 2. forward pass
+
+            // input -> hidden
+        for (int nodeID = 0; nodeID < 16; nodeID++)
         {
-            TrainNode(&model[i], 1.0f);
+            float sum = model.hidden[nodeID].b;
+            for (int i = 0; i < 80; i++)
+                sum += model.hidden[i].value * model.w1[nodeID][i];
+            model.hidden[nodeID].value = sum;
+            Say(0b11, "input->hidden ", sum);
+        }
+
+            // hidden -> output
+        float sum = model.output.b;
+        for (int i = 0; i < 16; i++)
+            sum += model.output.value * model.w2[i];
+        model.output.value = sum;
+        Say(0b11, "hidden->output ", sum);
+
+        // 3. compare output to target
+
+        float error = dataset[targetIndex] - model.output.value;
+
+        // 4. backprop
+
+            // nah
+
+        // 5. update weights
+
+        float learningRate = 0.001f; // TODO: figure out
+
+        // output
+        for (int i = 0; i < 16; i++) {
+            model.w2[i] += learningRate * error * model.hidden[i].value;
+        }
+        model.output.b += learningRate * error;
+
+        // hidden
+        for (int i = 0; i < 16; i++) {
+            float h = model.hidden[i].value;
+            float errorHidden = error * model.w2[i] * h * (1.0f - h);
+
+            for (int j = 0; j < 80; j++) {
+                model.w1[i][j] += learningRate * errorHidden * input[j];
+            }
+            model.hidden[i].b += learningRate * errorHidden;
         }
     }
+}
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * IMPORT WEIGHTS                                                                                  *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+void ImportPreviousWeights(char* filename)
+{
 }
 
 
@@ -209,9 +265,7 @@ int main(int argc, char** argv) {
     Say(0b10, "Time to train some SLM! :D", 0);
     putchar(10);
 
-    for (int i = 0; i < MODEL_SZ; i++)
-        model[i].i = 1.0f;
-
+    if (!timesToTrain) timesToTrain = datasetDepth > 80 ? (int)(datasetDepth - 80) : 0;
     TrainModel(timesToTrain);
     return 0;
 }
