@@ -7,7 +7,7 @@
 
 #define MODEL_SZ 256
 #define DATASET_MAX_SZ 65536
-#define SOURCE_DATASET_MAX_SZ 85536
+#define SOURCE_DATASET_MAX_SZ 65536
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -153,6 +153,18 @@ typedef struct {
 Model model;
 
 
+ // WARNING: HashTokenID generates big numbers, so model computes small numbers instead
+ // TO EVENTUALLY CONVERT BACK TO WORDS; MULTIPLY RESULT BY 4095 FIRST
+#define TOKEN_COMPUTED_SCALE 4095.0f
+
+// input too big! tokens used will be smaller.
+void NormalizeInput(void)
+{
+    for (int i = 0; i < 80; i++)
+        input[i] /= TOKEN_COMPUTED_SCALE;
+}
+
+
 void TrainModel(int times)
 {
     if (datasetDepth < 2) {
@@ -162,8 +174,6 @@ void TrainModel(int times)
 
     for (int repeat = 0; repeat < times && repeat + 1 < datasetDepth; repeat++)
     {
-        Say(0b11, "Loop: ", repeat);
-
         // 1. load input[]
 
         long targetIndex = repeat + 1;
@@ -173,6 +183,7 @@ void TrainModel(int times)
         for (int i = 0; i < 80; i++) input[i] = 0;
         for (long i = 0; i < available; i++)
             input[padding + i] = (float) dataset[targetIndex - available + i];
+        NormalizeInput();
 
         // 2. forward pass
 
@@ -181,21 +192,28 @@ void TrainModel(int times)
         {
             float sum = model.hidden[nodeID].b;
             for (int i = 0; i < 80; i++)
-                sum += model.hidden[i].value * model.w1[nodeID][i];
+                sum += input[i] * model.w1[nodeID][i];
             model.hidden[nodeID].value = sum;
-            Say(0b11, "input->hidden ", sum);
         }
 
             // hidden -> output
         float sum = model.output.b;
         for (int i = 0; i < 16; i++)
-            sum += model.output.value * model.w2[i];
+            sum += model.hidden[i].value * model.w2[i];
         model.output.value = sum;
-        Say(0b11, "hidden->output ", sum);
+        Say(0b11, "Model predicts: ", sum * TOKEN_COMPUTED_SCALE);
 
         // 3. compare output to target
 
-        float error = dataset[targetIndex] - model.output.value;
+        float target = dataset[targetIndex] / TOKEN_COMPUTED_SCALE;
+        float error = target - model.output.value;
+
+        printf(
+            "target=%f prediction=%f error=%f\n",
+            (float)target,
+            model.output.value,
+            error
+        );
 
         // 4. backprop
 
@@ -213,8 +231,7 @@ void TrainModel(int times)
 
         // hidden
         for (int i = 0; i < 16; i++) {
-            float h = model.hidden[i].value;
-            float errorHidden = error * model.w2[i] * h * (1.0f - h);
+            float errorHidden = error * model.w2[i];
 
             for (int j = 0; j < 80; j++) {
                 model.w1[i][j] += learningRate * errorHidden * input[j];
@@ -229,6 +246,21 @@ void TrainModel(int times)
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * IMPORT WEIGHTS                                                                                  *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+void InitializeWeights()
+{
+    // set random "
+    srand((unsigned)time(NULL));
+    float getRandomWeight() {return ((float)rand() / RAND_MAX - 0.5f) * 0.02f;}
+
+    for (int x = 0; x < 16; x++)
+    {
+        model.w2[x] = getRandomWeight();
+        for (int y = 0; y < 80; y++)
+            model.w1[x][y] = getRandomWeight();
+    }
+}
+
 
 void ImportPreviousWeights(char* filename)
 {
@@ -247,7 +279,7 @@ void ImportPreviousWeights(char* filename)
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 int main(int argc, char** argv) {
-    // set every value to 1
+    InitializeWeights();
 
     char optChar;
     while ((optChar = getopt (argc, argv, "t:d:w:o:vh")) != -1) {
@@ -266,6 +298,7 @@ int main(int argc, char** argv) {
     putchar(10);
 
     if (!timesToTrain) timesToTrain = datasetDepth > 80 ? (int)(datasetDepth - 80) : 0;
+    for (int i = 0; i < 800; i++)
     TrainModel(timesToTrain);
     return 0;
 }
