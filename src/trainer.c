@@ -266,6 +266,12 @@ void InitializeWeights()
 
 void ImportPreviousWeights(char* filename)
 {
+    FILE *fp;
+
+    // Read structure from file
+    fp = fopen(filename, "rb");
+    fread(&model, sizeof(Model), 1, fp);
+    fclose(fp);
 }
 
 
@@ -274,6 +280,15 @@ void ImportPreviousWeights(char* filename)
  * EXPORT WEIGHTS                                                                                  *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
+void ExportWeights()
+{
+    FILE *fp;
+
+    // Write structure to file
+    fp = fopen(outputWeightsFilenmame, "wb");
+    fwrite(&model, sizeof(Model), 1, fp);
+    fclose(fp);
+}
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -301,5 +316,7 @@ int main(int argc, char** argv) {
 
     for (int i = 0; i < repeatTrainTimes; i++)
         TrainModel();
+
+    ExportWeights();
     return 0;
 }
