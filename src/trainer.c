@@ -46,7 +46,9 @@ void PrintHelp()
  * IMPORT AND PARSE DATASET                                                                        *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-char dataset[DATASET_MAX_SZ];
+typedef unsigned _BitInt(12) HashID;
+HashID dataset[DATASET_MAX_SZ];
+long datasetDepth = 0;
 
 
 int CharInToken(char c)
@@ -64,15 +66,14 @@ void SetWordTo0(char word[], int len)
 }
 
 
-void HashTokenID(char word[8])
+HashID HashTokenID(char word[8])
 {
     // This hash is very simple, but it does work for BahawiSLM tokens
     // if the words stop working, consider changing `HashID` to `uint16_t`:
-    typedef unsigned _BitInt(12) HashID;
     HashID out = 0; 
     for (int i = 0; i < 8; i++)
         out = (HashID)(out * 31 + word[i]);
-    printf("(%u)", (unsigned)out);
+    return out;
 }
 
 
@@ -114,12 +115,18 @@ int ImportDataset(char* filename)
                 c = rawSource[r++];
             }
             // then, after for loop, push word to float
-            HashTokenID(word);
+            dataset[datasetDepth++] = HashTokenID(word);
             if (verbose) putchar(' ');
         }
         // else just repeat search
     }
-    if (verbose) puts("\n");
+    if (verbose) {
+        putchar(10);
+        Say(0b10, "Imported dataset token IDs:", 0);
+        for (int i = 0; i < datasetDepth; i++)
+            printf("%d ", (int) dataset[i]);
+        puts("\n");
+    }
     return w;
 }
 
