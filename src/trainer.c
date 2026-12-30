@@ -23,9 +23,9 @@ void Say(int format, char* msg, float val)
 {
     if (!verbose) return;
     if (format != 0b01)
-        printf("[x.x]» %s", msg);
+        printf(ANSI_COLOR_GREEN "[x.x]» %s" ANSI_COLOR_RESET, msg);
     if (format != 0b10)
-        printf("%f", val);
+        printf(ANSI_COLOR_CYAN "%f" ANSI_COLOR_RESET, val);
     putchar(10);
 }
 
@@ -172,7 +172,7 @@ void TrainModel(void)
         Say(0b10, "WARNING: need at least 2 tokens from dataset, spkipping training", 0);
         return;
     }
-    int times = datasetDepth > 80 ? (int)(datasetDepth - 80) : 0;
+    int times = datasetDepth > 80 ? (int)(datasetDepth - 80) : datasetDepth;
 
     for (int repeat = 0; repeat < times && repeat + 1 < datasetDepth; repeat++)
     {
@@ -272,6 +272,7 @@ void ImportPreviousWeights(char* filename)
     fp = fopen(filename, "rb");
     fread(&model, sizeof(Model), 1, fp);
     fclose(fp);
+    Say(0b10, "Imported previous weights!", 0);
 }
 
 
@@ -288,6 +289,7 @@ void ExportWeights()
     fp = fopen(outputWeightsFilenmame, "wb");
     fwrite(&model, sizeof(Model), 1, fp);
     fclose(fp);
+    Say(0b10, "Exported weights!", 0);
 }
 
 
@@ -316,6 +318,7 @@ int main(int argc, char** argv) {
 
     for (int i = 0; i < repeatTrainTimes; i++)
         TrainModel();
+    if (verbose) putchar(10);
 
     ExportWeights();
     return 0;
