@@ -3,7 +3,6 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 #include "../include/INCLUDES.c"
-#define VERSION 0.01 // creative, aint it? :D
 
 #define MODEL_SZ 256
 #define DATASET_MAX_SZ 65536

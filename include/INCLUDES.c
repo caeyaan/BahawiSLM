@@ -5,6 +5,7 @@
 
 #ifndef USED_LIBC_LIBRARIES
     #define USED_LIBC_LIBRARIES
+    #define VERSION 0.03 // creative, aint it? :D
 
     #define _POSIX_C_SOURCE 2
     #include <stdio.h>
