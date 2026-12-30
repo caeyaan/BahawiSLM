@@ -26,4 +26,9 @@
     #define ANSI_COLOR_MAGENTA "\x1b[35m"
     #define ANSI_COLOR_CYAN    "\x1b[36m"
     #define ANSI_COLOR_RESET   "\x1b[0m"
+
+
+    // WARNING: HashTokenID generates big numbers, so model computes small numbers instead
+    // TO EVENTUALLY CONVERT BACK TO WORDS; MULTIPLY RESULT BY 4095 FIRST
+    #define TOKEN_COMPUTED_SCALE 4095.0f
 #endif

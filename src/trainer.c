@@ -153,9 +153,6 @@ typedef struct {
 Model model;
 
 
- // WARNING: HashTokenID generates big numbers, so model computes small numbers instead
- // TO EVENTUALLY CONVERT BACK TO WORDS; MULTIPLY RESULT BY 4095 FIRST
-#define TOKEN_COMPUTED_SCALE 4095.0f
 
 // input too big! tokens used will be smaller.
 void NormalizeInput(void)
