@@ -270,6 +270,10 @@ void ImportPreviousWeights(char* filename)
 
     // Read structure from file
     fp = fopen(filename, "rb");
+    if (fp == NULL) {
+        Say(0b10, "Couldn't open file", 0);
+        return;
+    }
     fread(&model, sizeof(Model), 1, fp);
     fclose(fp);
     Say(0b10, "Imported previous weights!", 0);
@@ -287,6 +291,10 @@ void ExportWeights()
 
     // Write structure to file
     fp = fopen(outputWeightsFilenmame, "wb");
+    if (fp == NULL) {
+        Say(0b10, "Couldn't open file", 0);
+        return;
+    }
     fwrite(&model, sizeof(Model), 1, fp);
     fclose(fp);
     Say(0b10, "Exported weights!", 0);
@@ -303,7 +311,7 @@ int main(int argc, char** argv) {
     char optChar;
     while ((optChar = getopt (argc, argv, "t:d:w:o:vh")) != -1) {
         switch (optChar) {
-            case 't': repeatTrainTimes = atoi(optarg);          break;
+            case 't': repeatTrainTimes = atoi(optarg);      break;
             case 'd': ImportDataset(optarg);                break;
             case 'w': ImportPreviousWeights(optarg);        break;
             case 'o': outputWeightsFilenmame = optarg;      break;
