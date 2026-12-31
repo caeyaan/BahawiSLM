@@ -62,7 +62,7 @@ float UseModel(float input[80])
 
     // 3. final output
 
-    float finalOutput = model.output.value;
+    return model.output.value;
 }
 
 

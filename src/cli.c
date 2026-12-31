@@ -10,14 +10,8 @@
  * HELPER FUNCTIONS                                                                                *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void Say(int format, char* msg, float val)
-{
-    if (format != 0b01)
-        printf(ANSI_COLOR_GREEN "[x.x]» %s" ANSI_COLOR_RESET, msg);
-    if (format != 0b10)
-        printf(ANSI_COLOR_CYAN "%f" ANSI_COLOR_RESET, val);
-    putchar(10);
-}
+void USER   (char* msg) { printf(ANSI_COLOR_BLUE    "[You]» " ANSI_COLOR_RESET "%s", msg); }
+void AI     (char* msg) { printf(ANSI_COLOR_GREEN   "[^.^]» " ANSI_COLOR_RESET "%s", msg); }
 
 void PrintHelp()
 {
@@ -28,14 +22,41 @@ void PrintHelp()
 }
 
 
+
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * WORDS TO TOKEN IDs AND VICE-VERSA                                                               *
+ * WORDS TO TOKEN IDs                                                                              *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+typedef unsigned _BitInt(12) HashID;
+float inputTokens[80];
+long inputDepth = 0;
+
+
+int CharInToken(char c)
+{
+    return (c >= 'A' && c <= 'Z') ||
+            (c >= 'a' && c <= 'z') || 
+            c == '!' || c == '?';
+}
+
+
+void SetWordTo0(char word[], int len)
+{
+    for (int i = 0; i < len; i++)
+        word[i] = 0;
+}
+
+
+HashID HashTokenID(char word[8])
+{
+    HashID out = 0; 
+    for (int i = 0; i < 8; i++)
+        out = (HashID)(out * 31 + word[i]);
+    return out;
+}
 
 
 float input[80];
-
-// input too big! tokens used will be smaller.
 void NormalizeInput()
 {
     for (int i = 0; i < 80; i++)
@@ -43,12 +64,56 @@ void NormalizeInput()
 }
 
 
+#define MAX_INPUT_CHARS 560
+int ParseInput()
+{
+    char rawInput[MAX_INPUT_CHARS];
+    fgets(rawInput, sizeof(rawInput), stdin);
+
+    long r = 0;
+    long w = 0;
+
+    while (r < MAX_INPUT_CHARS && rawInput[r] && w < 80)
+    {
+        unsigned char c = rawInput[r++];
+        if (CharInToken(c))
+        {
+            char word[8];
+            SetWordTo0(word, 8);
+            for (int i = 0; i < 8 && CharInToken(c); i++)
+            {
+                word[i] = c;
+                c = rawInput[r++];
+            }
+            // then, after for loop, push word to float
+            inputTokens[inputDepth++] = (float) HashTokenID(word);
+        }
+        // else just repeat search
+    }
+    NormalizeInput();
+    return w;
+}
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * TOKEN IDs TO WORDS                                                                              *
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+void ConvertTokenToWord(float token, char word[8])
+{
+}
+
+
+
+
+
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * MAIN ENTRY POINT                                                                                *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int main(int argc, char** argv) {
-
+int main(int argc, char** argv)
+{
     char optChar;
     while ((optChar = getopt(argc, argv, "w:h")) != -1) {
         switch (optChar) {
@@ -57,7 +122,18 @@ int main(int argc, char** argv) {
         }
     }
 
-    UseModel(input);
+    while (1)
+    {
+        USER("");
+        ParseInput();
+        float rawResult = UseModel(inputTokens);
+        char word[8];
+        ConvertTokenToWord(rawResult, word);
+        AI("");
+        printf("%s", word);
+        //printf("\n%f", rawResult * 4095);
+        puts("\n");
+    }
 
     return 0;
 }
