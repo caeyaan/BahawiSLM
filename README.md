@@ -32,6 +32,9 @@ Small interface that let's you talk to the model! Usage:
 
 * `-w` is the model's weights path
 * `-l` sets the max token output number (default is 100)
+* `-e` sets the max accepted error (default is 50)
+
+Consider setting the max accepted error to a higher number, like 100, if the model doesn't talk. Ideally it should be as low as possible though.
 
 ----------
 

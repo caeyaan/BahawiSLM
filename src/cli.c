@@ -11,6 +11,7 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 int maxOutput = 100;
+int maxError = /* ± */ 50;
 
 void USER   (char* msg) { printf(ANSI_COLOR_BLUE    "[You]» " ANSI_COLOR_RESET "%s", msg); }
 void AI     (char* msg) { printf(ANSI_COLOR_GREEN   "[^.^]» " ANSI_COLOR_RESET "%s", msg); }
@@ -21,6 +22,7 @@ void PrintHelp()
     puts("parameters:");
     puts(" -w <filename>\t\t\t\tweights source filename");
     puts(" -l 20\t\t\t\t\tset max token output to 20");
+    puts(" -e 100\t\t\t\t\tset max error to ±100 (default 50)");
     puts(" -h\t\t\t\t\tprint this help text (optional)");
 }
 
@@ -193,7 +195,6 @@ void ShiftAndUpdateInput(float modelOutput)
 
 const char* ConvertTokenToWord(HashID token, int* found)
 {
-    int maxError = /* ± */ 50;
     const char* result;
 
     HashID incrementingToken = token;
@@ -250,10 +251,11 @@ void ModelTalkSequence()
 int main(int argc, char** argv)
 {
     char optChar;
-    while ((optChar = getopt(argc, argv, "w:l:h")) != -1) {
+    while ((optChar = getopt(argc, argv, "w:l:e:h")) != -1) {
         switch (optChar) {
             case 'w': ImportWeights(optarg); break;
             case 'l': maxOutput = atoi(optarg); break;
+            case 'e': maxError = atoi(optarg); break;
             case 'h': PrintHelp(); return 0;
         }
     }
