@@ -27,7 +27,7 @@ I currently added `text8_first_10kb` for testing. You can then train the model l
 
 Small interface that let's you talk to the model! Usage:
 ```sh
-./build/BahawiCLI -w Weights/villager.gbml -l 20
+./build/BahawiCLI -w Weights/villager.gbml -l 20 -e 70
 ```
 
 * `-w` is the model's weights path
