@@ -2,15 +2,7 @@
 
 A **Small Language Model** that speaks **Bahawi**, a 36-words conlang I made, all with an engine I made in C :)
 
-## Dataset
-
-Written by hand by:
-- Caeyaan (me)
-
-### Bahawi Language
-
-Read the Bahawi page for more info about the language itself.
-
+----------
 
 ## Trainer
 
@@ -43,10 +35,29 @@ Small interface that let's you talk to the model! Usage:
 
 ----------
 
+## Dataset
+
+Written by hand by:
+- Caeyaan (me)
+
+(No AI used for dataset generation.)
+
+### Bahawi Language
+
+Read the [Bahawi page](./docs/Bahawi.md) for more info about the language itself.
+
+### Dataset development
+
+Currently the datasets are pretty barebones.
+Datasets:
+1. "[villager](Dataset/villager.t)": simulates conversations between the user and some tribal villager. (***Progress: ~0.2%***)
+
+
+----------
+
 # About the project
 
 ### AI-generated code
 
 Generally not used here. I never copy paste code, and I'm avoiding asking ai any questions entirely. I know enough C to make a shitty language model :)
-
-Though I shall admit that for the training maths I needed a lot of help for AI. I tried writing formulas down, making graphs etc. but I reached a point were my knowledge hit a wall, so I asked an AI to fix the maths in the for loops for the training part, and I also used it for checking result coherence.
+With that said, I did use AI for debugging a couple of things and writing the error math in the trainer.
