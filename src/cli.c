@@ -10,6 +10,8 @@
  * HELPER FUNCTIONS                                                                                *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
+int maxOutput = 100;
+
 void USER   (char* msg) { printf(ANSI_COLOR_BLUE    "[You]» " ANSI_COLOR_RESET "%s", msg); }
 void AI     (char* msg) { printf(ANSI_COLOR_GREEN   "[^.^]» " ANSI_COLOR_RESET "%s", msg); }
 
@@ -18,6 +20,7 @@ void PrintHelp()
     printf("Inference cli v%.2f\n", VERSION);
     puts("parameters:");
     puts(" -w <filename>\t\t\t\tweights source filename");
+    puts(" -l 20\t\t\t\t\tset max token output to 20");
     puts(" -h\t\t\t\t\tprint this help text (optional)");
 }
 
@@ -101,15 +104,53 @@ int ParseInput()
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 typedef struct {
-    HashID value;
     const char *name;
+    HashID value;
 } Entry;
 
 static const Entry tokenTable[] = {
-    { 2600,  "AI" },
-    { 2500,  "ONE" },
-    { 2200,  "TWO5" },
-    { 2300,  "THREE" }
+    { "BEGIN",  1751 },
+    { "END",  37 },
+    { "USER",  1611 },
+    { "AI",  2600 },
+    { "ti",  693 },
+    { "da",  2749 },
+    { "ma",  3732 },
+    { "ka",  1238 },
+    { "le",  3769 },
+    { "ta",  2221 },
+    { "sha",  3796 },
+    { "mala",  2441 },
+    { "tasha",  3201 },
+    { "kawa",  3744 },
+    { "hatala",  603 },
+    { "tike",  603 },
+    { "kilini",  214 },
+    { "tehika",  2568 },
+    { "shide",  2987 },
+    { "lani",  2544 },
+    { "lame",  845 },
+    { "laka",  1035 },
+    { "timi",  593 },
+    { "dima",  2137 },
+    { "naba",  50 },
+    { "tapali",  2139 },
+    { "dala",  1458 },
+    { "pe",  565 },
+    { "teba",  2672 },
+    { "lahe",  2098 },
+    { "haha",  1714 },
+    { "neta",  2148 },
+    { "basha",  1235 },
+    { "hako",  2461 },
+    { "pata",  1319 },
+    { "beshe",  851 },
+    { "na",  2931 },
+    { "ba",  255 },
+    { "ra",  3823 },
+    { "!",  2239 },
+    { "?",  2785 },
+    { "ENOUGH",  368 },
 };
 
 const char* LookupTable(HashID token, int* success)
@@ -130,7 +171,7 @@ const char* LookupTable(HashID token, int* success)
 
 const char* ConvertTokenToWord(HashID token)
 {
-    int maxError = /* ± */ 500;
+    int maxError = /* ± */ 50;
     const char* result;
 
     HashID incrementingToken = token;
@@ -151,15 +192,32 @@ const char* ConvertTokenToWord(HashID token)
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * MAIN ENTRY POINT                                                                                *
+ * CONVERSATION MANAGEMENT                                                                         *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+void ModelTalkSequence()
+{
+    float result = 0;
+    for (
+        int i = 0; i < maxOutput &&
+        result != 37 && // "END"
+        result != 368; // "ENOUGH"
+        i++
+    ) {
+        result = UseModel(inputTokens) * TOKEN_COMPUTED_SCALE;
+        const char* word = ConvertTokenToWord(result);
+        printf("%s ", word);
+    }
+}
+
 
 int main(int argc, char** argv)
 {
     char optChar;
-    while ((optChar = getopt(argc, argv, "w:h")) != -1) {
+    while ((optChar = getopt(argc, argv, "w:l:h")) != -1) {
         switch (optChar) {
             case 'w': ImportWeights(optarg); break;
+            case 'l': maxOutput = atoi(optarg); break;
             case 'h': PrintHelp(); return 0;
         }
     }
@@ -168,9 +226,9 @@ int main(int argc, char** argv)
     {
         USER("");
         ParseInput();
-        float rawResult = UseModel(inputTokens) * TOKEN_COMPUTED_SCALE;
-        const char* word = ConvertTokenToWord(rawResult);
-        AI(""); printf("%s\n\n", word);
+        AI("");
+        ModelTalkSequence();
+        puts("\n");
     }
 
     return 0;

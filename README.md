@@ -31,13 +31,15 @@ I currently added `text8_first_10kb` for testing. You can then train the model l
 
 ![SCREENSHOT](./docs/BahawiSLM_screenshoot.jpg)
 
-## Inference
-
-Not started yet. Will do the guessing work using the weights and the input.
-
 ## Cli
 
-Not started yet. Will simply interface the user with the inference, and translate token IDs into words and vice-versa.
+Small interface that let's you talk to the model! Usage:
+```sh
+./build/BahawiCLI -w Weights/villager.gbml -l 20
+```
+
+* `-w` is the model's weights path
+* `-l` sets the max token output number (default is 100)
 
 ----------
 
