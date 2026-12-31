@@ -59,24 +59,28 @@ HashID HashTokenID(char word[8])
 }
 
 
-float input[80];
 void NormalizeInput()
 {
     for (int i = 0; i < 80; i++)
-        input[i] /= TOKEN_COMPUTED_SCALE;
+        inputTokens[i] /= TOKEN_COMPUTED_SCALE;
 }
 
 
 #define MAX_INPUT_CHARS 560
-int ParseInput()
+void ParseInput()
 {
+    inputDepth = 0;
+
     char rawInput[MAX_INPUT_CHARS];
     fgets(rawInput, sizeof(rawInput), stdin);
 
     long r = 0;
-    long w = 0;
 
-    while (r < MAX_INPUT_CHARS && rawInput[r] && w < 80)
+    // set first token of input
+    inputTokens[inputDepth++] = 1611; // USER
+
+    // set input tokens
+    while (r < MAX_INPUT_CHARS && rawInput[r])
     {
         unsigned char c = rawInput[r++];
         if (CharInToken(c))
@@ -93,8 +97,11 @@ int ParseInput()
         }
         // else just repeat search
     }
+    // set last tokens of input
+    inputTokens[inputDepth++] = 37; // END
+    inputTokens[inputDepth++] = 2600; // AI
+
     NormalizeInput();
-    return w;
 }
 
 
@@ -162,14 +169,29 @@ const char* LookupTable(HashID token, int* success)
             *success = 1;
             return tokenTable[i].name;
         }
-
     }
 
     *success = 0;
     return "NULL";
 }
 
-const char* ConvertTokenToWord(HashID token)
+
+void ShiftAndUpdateInput(float modelOutput)
+{
+    float oldInputTokens[80];
+    // copy input to buffer
+    for (int i = 0; i < 80; i++)
+        oldInputTokens[i] = inputTokens[i];
+
+    // shift input by -1 and push modelOutput at the end
+    for (int i = 0; i < 79; i++)
+        inputTokens[i] = oldInputTokens[i + 1];
+    inputTokens[79] = modelOutput;
+}
+
+
+
+const char* ConvertTokenToWord(HashID token, int* found)
 {
     int maxError = /* ± */ 50;
     const char* result;
@@ -181,9 +203,19 @@ const char* ConvertTokenToWord(HashID token)
     {
         int success = 0;
         result = LookupTable(incrementingToken++, &success);
-        if (success) break;
+        if (success) {
+            ShiftAndUpdateInput(incrementingToken - 1);
+            *found = 1;
+            break;
+        }
         result = LookupTable(decrementingToken--, &success);
-        if (success) break;
+        if (success) {
+            ShiftAndUpdateInput(decrementingToken + 1);
+            *found = 1;
+            break;
+        }
+
+        // input doesn't shift if no token is recognized ("NULL")
     }
 
     return result;
@@ -200,13 +232,17 @@ void ModelTalkSequence()
     float result = 0;
     for (
         int i = 0; i < maxOutput &&
-        result != 37 && // "END"
-        result != 368; // "ENOUGH"
+        result != 37 && // END
+        result != 368; // ENOUGH
         i++
     ) {
         result = UseModel(inputTokens) * TOKEN_COMPUTED_SCALE;
-        const char* word = ConvertTokenToWord(result);
-        printf("%s ", word);
+        int found = 0;
+        const char* word = ConvertTokenToWord(result, &found);
+        if (found)
+            printf("%s ", word);
+        //else
+            //printf("[%.0f] ", result);
     }
 }
 
