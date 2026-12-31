@@ -230,14 +230,13 @@ const char* ConvertTokenToWord(HashID token, int* found)
 
 void ModelTalkSequence()
 {
-    float result = 0;
-    for (
-        int i = 0; i < maxOutput &&
-        result != 37 && // END
-        result != 368; // ENOUGH
-        i++
-    ) {
-        result = UseModel(inputTokens) * TOKEN_COMPUTED_SCALE;
+    for (int i = 0; i < maxOutput; i++)
+    {
+        float result = UseModel(inputTokens) * TOKEN_COMPUTED_SCALE;
+
+        if (result == 37 || result == 368)
+            return; // END or ENOUGH
+
         int found = 0;
         const char* word = ConvertTokenToWord(result, &found);
         if (found)
