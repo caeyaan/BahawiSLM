@@ -50,7 +50,8 @@ Read the [Bahawi page](./docs/Bahawi.md) for more info about the language itself
 
 Currently the datasets are pretty barebones.
 Datasets:
-1. "[villager](Dataset/villager.t)": simulates conversations between the user and some tribal villager. (***Progress: ~0.2%***)
+1. "[Villager](Dataset/villager.t)": simulates conversations between the user and some tribal villager. (***Progress: ~0.2%***)
+1. "[Say hi](Dataset/SayHi.t)": makes the model always reply with "ti" (***Progress: ~5%***)
 
 
 ----------
