@@ -100,11 +100,53 @@ int ParseInput()
  * TOKEN IDs TO WORDS                                                                              *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void ConvertTokenToWord(float token, char word[8])
+typedef struct {
+    HashID value;
+    const char *name;
+} Entry;
+
+static const Entry tokenTable[] = {
+    { 2600,  "AI" },
+    { 2500,  "ONE" },
+    { 2200,  "TWO5" },
+    { 2300,  "THREE" }
+};
+
+const char* LookupTable(HashID token, int* success)
 {
+    for (long unsigned int i = 0; i < sizeof(tokenTable) / sizeof(tokenTable[0]); i++)
+    {
+        if (tokenTable[i].value == token)
+        {
+            *success = 1;
+            return tokenTable[i].name;
+        }
+
+    }
+
+    *success = 0;
+    return "NULL";
 }
 
+const char* ConvertTokenToWord(HashID token)
+{
+    int maxError = /* ± */ 500;
+    const char* result;
 
+    HashID incrementingToken = token;
+    HashID decrementingToken = token;
+
+    for (int i = 0; i < maxError; i++)
+    {
+        int success = 0;
+        result = LookupTable(incrementingToken++, &success);
+        if (success) break;
+        result = LookupTable(decrementingToken--, &success);
+        if (success) break;
+    }
+
+    return result;
+}
 
 
 
@@ -126,13 +168,9 @@ int main(int argc, char** argv)
     {
         USER("");
         ParseInput();
-        float rawResult = UseModel(inputTokens);
-        char word[8];
-        ConvertTokenToWord(rawResult, word);
-        AI("");
-        printf("%s", word);
-        //printf("\n%f", rawResult * 4095);
-        puts("\n");
+        float rawResult = UseModel(inputTokens) * TOKEN_COMPUTED_SCALE;
+        const char* word = ConvertTokenToWord(rawResult);
+        AI(""); printf("%s\n\n", word);
     }
 
     return 0;
